@@ -1,0 +1,18 @@
+# Approved lab target for Lab Scan only.
+# Publishes services on 127.0.0.1 so the Gradio app scans localhost only.
+#
+#   cd lab && docker compose up -d --build
+#
+# Lab targets only — do not scan school Wi-Fi or random Internet hosts.
+
+name: lab-scan-target
+
+services:
+  target:
+    build: ./target
+    container_name: lab-scan-target
+    ports:
+      - "127.0.0.1:22:22"
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:8000:8080"

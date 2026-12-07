@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.gradio/
+reports/
+.env
+.env.*
+*.key
+lab/target/data/
+playwright-report/
+test-results/
