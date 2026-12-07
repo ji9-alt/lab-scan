@@ -20,8 +20,6 @@ from engine import (
 )
 
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600&family=Fira+Sans:wght@400;500;600;700&display=swap');
-
 :root {
   --ls-navy: #1E3A5F;
   --ls-ink: #0F172A;
@@ -34,10 +32,11 @@ CSS = """
   --ls-red: #B91C1C;
 }
 
-html, body, body.dark, .dark, body > div, gradio-app, .gradio-container {
+/* Avoid @import / Google Fonts — school networks often stall the Gradio splash. */
+html, body, .gradio-container {
   background: var(--ls-canvas) !important;
   color: var(--ls-ink) !important;
-  font-family: "Fira Sans", sans-serif !important;
+  font-family: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", sans-serif !important;
 }
 
 html, body {
@@ -70,7 +69,7 @@ html, body {
 
 .ls-header h1 {
   margin: 0;
-  font-family: "Fira Code", monospace;
+  font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -220,7 +219,7 @@ button:focus-visible {
 .metric .v {
   display: block;
   margin-top: 6px;
-  font-family: "Fira Code", monospace;
+  font-family: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 28px;
   font-weight: 600;
   color: var(--ls-navy);
@@ -432,6 +431,40 @@ def clear_form():
     )
 
 
+def build_theme():
+    # Local/system fonts only — no Google Fonts CDN (school Wi-Fi often blocks it).
+    return gr.themes.Base(
+        primary_hue=gr.themes.colors.slate,
+        secondary_hue=gr.themes.colors.blue,
+        neutral_hue=gr.themes.colors.slate,
+        font=gr.themes.Font(["IBM Plex Sans", "Segoe UI", "Helvetica Neue", "sans-serif"]),
+        font_mono=gr.themes.Font(["IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", "monospace"]),
+    ).set(
+        body_background_fill="#F8FAFC",
+        body_background_fill_dark="#F8FAFC",
+        body_text_color="#0F172A",
+        body_text_color_dark="#0F172A",
+        body_text_color_subdued="#475569",
+        body_text_color_subdued_dark="#475569",
+        background_fill_primary="#FFFFFF",
+        background_fill_primary_dark="#FFFFFF",
+        background_fill_secondary="#F8FAFC",
+        background_fill_secondary_dark="#F8FAFC",
+        border_color_primary="#E4E7EB",
+        border_color_primary_dark="#E4E7EB",
+        block_background_fill="#FFFFFF",
+        block_background_fill_dark="#FFFFFF",
+        block_border_color="#E4E7EB",
+        block_border_color_dark="#E4E7EB",
+        block_label_text_color="#0F172A",
+        block_label_text_color_dark="#0F172A",
+        button_primary_background_fill="#1E3A5F",
+        button_primary_background_fill_dark="#1E3A5F",
+        button_primary_text_color="#FFFFFF",
+        button_primary_text_color_dark="#FFFFFF",
+    )
+
+
 def build_demo():
     with gr.Blocks(title="Lab Scan") as demo:
         gr.HTML(
@@ -579,12 +612,16 @@ HEAD = """
 def main(argv: list[str] | None = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
     share = "--share" in argv
-    demo = build_demo()
-    demo.queue().launch(
+    print("Lab Scan UI: http://127.0.0.1:7860/", flush=True)
+    print("Lab target locked to 127.0.0.1 (no school LAN / 10.x).", flush=True)
+    build_demo().launch(
         server_name="127.0.0.1",
+        server_port=7860,
         share=share,
         css=CSS,
         head=HEAD,
+        theme=build_theme(),
+        show_error=True,
     )
 
 
